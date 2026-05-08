@@ -177,12 +177,15 @@ def page_setting():
                 update_key("whisper.language", langs[lang])
                 st.rerun()
 
+        runtime_options = ["local", "cloud", "elevenlabs", "soniox"]
         runtime = st.selectbox(
             t("WhisperX Runtime"),
-            options=["local", "cloud", "elevenlabs"],
-            index=["local", "cloud", "elevenlabs"].index(load_key("whisper.runtime")),
+            options=runtime_options,
+            index=runtime_options.index(load_key("whisper.runtime")),
             help=t(
-                "Local runtime requires >8GB GPU, cloud runtime requires 302ai API key, elevenlabs runtime requires ElevenLabs API key"
+                "Local runtime requires >8GB GPU, cloud runtime requires 302ai API key, "
+                "elevenlabs runtime requires ElevenLabs API key, soniox runtime requires "
+                "a Soniox API key (https://console.soniox.com)"
             ),
         )
         if runtime != load_key("whisper.runtime"):
@@ -192,6 +195,11 @@ def page_setting():
             config_input(t("WhisperX 302ai API"), "whisper.whisperX_302_api_key")
         if runtime == "elevenlabs":
             config_input(("ElevenLabs API"), "whisper.elevenlabs_api_key")
+        if runtime == "soniox":
+            config_input(t("Soniox API Key"), "whisper.soniox_api_key",
+                         placeholder="Get one at https://console.soniox.com")
+            config_input(t("Soniox Model"), "whisper.soniox_model",
+                         help=t("Soniox async STT model, e.g. stt-async-v3 or stt-async-v4"))
 
         with c2:
             target_language = st.text_input(
