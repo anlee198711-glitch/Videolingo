@@ -30,6 +30,11 @@ TRANS_BACK_COLOR = '&H33000000'
 
 def merge_video_audio():
     """Merge video and audio, and reduce video volume"""
+    # Defensive re-import: protect against stale module state under Streamlit hot-reload
+    # where module-level `np` can become unbound in worker threads.
+    import numpy as np
+    import cv2
+
     VIDEO_FILE = find_video_files()
     background_file = _BACKGROUND_AUDIO_FILE
     

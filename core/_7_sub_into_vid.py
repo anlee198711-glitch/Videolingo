@@ -41,6 +41,11 @@ def check_gpu_available():
         return False
 
 def merge_subtitles_to_video():
+    # Defensive re-import: protect against stale module state under Streamlit hot-reload
+    # where module-level `np` can become unbound in worker threads.
+    import numpy as np
+    import cv2
+
     video_file = find_video_files()
     os.makedirs(os.path.dirname(OUTPUT_VIDEO), exist_ok=True)
 
