@@ -41,24 +41,22 @@ def check_gpu_available():
         return False
 
 def merge_subtitles_to_video():
-    # Defensive re-import: protect against stale module state under Streamlit hot-reload
-    # where module-level `np` can become unbound in worker threads.
-    import numpy as np
-    import cv2
-
     video_file = find_video_files()
     os.makedirs(os.path.dirname(OUTPUT_VIDEO), exist_ok=True)
 
     # Check resolution
     if not load_key("burn_subtitles"):
-        rprint("[bold yellow]Warning: A 0-second black video will be generated as a placeholder as subtitles are not burned in.[/bold yellow]")
+        rprint("[bold yellow]Warning: A 1-frame black video will be generated as a placeholder as subtitles are not burned in.[/bold yellow]")
 
-        # Create a black frame
-        frame = np.zeros((1080, 1920, 3), dtype=np.uint8)
-        fourcc = cv2.VideoWriter_fourcc(*'mp4v')
-        out = cv2.VideoWriter(OUTPUT_VIDEO, fourcc, 1, (1920, 1080))
-        out.write(frame)
-        out.release()
+        # Use ffmpeg directly to create the placeholder so this path has no numpy/cv2 dependency.
+        placeholder_cmd = [
+            'ffmpeg', '-y',
+            '-f', 'lavfi', '-i', 'color=c=black:s=1920x1080:r=1:d=1',
+            '-frames:v', '1',
+            '-c:v', 'libx264', '-preset', 'ultrafast', '-pix_fmt', 'yuv420p',
+            OUTPUT_VIDEO,
+        ]
+        subprocess.run(placeholder_cmd, check=True)
 
         rprint("[bold green]Placeholder video has been generated.[/bold green]")
         return
